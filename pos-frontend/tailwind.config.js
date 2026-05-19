@@ -1,6 +1,4 @@
 /** @type {import('tailwindcss').Config} */
-import { theme } from './src/theme';
-
 export default {
   darkMode: 'class',
   content: [
@@ -10,31 +8,24 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Light Theme
-        light: {
-          primary: theme.colors.light.primary,
-          secondary: theme.colors.light.secondary,
-          background: theme.colors.light.background,
-          surface: theme.colors.light.surface,
-          textPrimary: theme.colors.light.textPrimary,
-          textSecondary: theme.colors.light.textSecondary,
-          border: theme.colors.light.border,
-        },
-        // Dark Theme
-        dark: {
-          primary: theme.colors.dark.primary,
-          secondary: theme.colors.dark.secondary,
-          background: theme.colors.dark.background,
-          surface: theme.colors.dark.surface,
-          textPrimary: theme.colors.dark.textPrimary,
-          textSecondary: theme.colors.dark.textSecondary,
-          border: theme.colors.dark.border,
-        },
+        primary: 'var(--primary)',
+        secondary: 'var(--secondary)',
+        background: 'var(--background)',
+        surface: 'var(--surface)',
+        textPrimary: 'var(--text-primary)',
+        textSecondary: 'var(--text-secondary)',
+        border: 'var(--border)',
       },
       fontFamily: {
-        sans: theme.typography.fontFamily.sans,
+        sans: ['Inter', 'sans-serif'],
       },
-      spacing: theme.spacing,
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+      },
     },
   },
   plugins: [
