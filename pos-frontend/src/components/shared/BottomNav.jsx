@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { FaHome } from "react-icons/fa";
 import { MdOutlineReorder, MdTableBar } from "react-icons/md";
 import { CiCircleMore } from "react-icons/ci";
@@ -21,84 +21,94 @@ const BottomNav = () => {
   const closeModal = () => setIsModalOpen(false);
 
   const increment = () => {
-    if(guestCount >= 6) return;
+    if (guestCount >= 6) return;
     setGuestCount((prev) => prev + 1);
-  }
+  };
   const decrement = () => {
-    if(guestCount <= 0) return;
+    if (guestCount <= 0) return;
     setGuestCount((prev) => prev - 1);
-  }
+  };
 
   const isActive = (path) => location.pathname === path;
 
   const handleCreateOrder = () => {
-    // send the data to store
-    dispatch(setCustomer({name, phone, guests: guestCount}));
+    dispatch(setCustomer({ name, phone, guests: guestCount }));
     navigate("/tables");
-  }
+  };
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-[#262626] p-2 h-16 flex justify-around">
-      <button
-        onClick={() => navigate("/")}
-        className={`flex items-center justify-center font-bold ${
-          isActive("/") ? "text-[#f5f5f5] bg-[#343434]" : "text-[#ababab]"
-        } w-[300px] rounded-[20px]`}
-      >
-        <FaHome className="inline mr-2" size={20} /> <p>Home</p>
-      </button>
-      <button
-        onClick={() => navigate("/orders")}
-        className={`flex items-center justify-center font-bold ${
-          isActive("/orders") ? "text-[#f5f5f5] bg-[#343434]" : "text-[#ababab]"
-        } w-[300px] rounded-[20px]`}
-      >
-        <MdOutlineReorder className="inline mr-2" size={20} /> <p>Orders</p>
-      </button>
-      <button
-        onClick={() => navigate("/tables")}
-        className={`flex items-center justify-center font-bold ${
-          isActive("/tables") ? "text-[#f5f5f5] bg-[#343434]" : "text-[#ababab]"
-        } w-[300px] rounded-[20px]`}
-      >
-        <MdTableBar className="inline mr-2" size={20} /> <p>Tables</p>
-      </button>
-      <button className="flex items-center justify-center font-bold text-[#ababab] w-[300px]">
-        <CiCircleMore className="inline mr-2" size={20} /> <p>More</p>
-      </button>
+    <div
+      data-aos="fade-up"
+      className="fixed bottom-0 left-0 right-0 max-w-7xl mx-auto bg-white/90 backdrop-blur-md border-t border-border h-16 flex justify-around items-center px-4 z-40"
+    >
+      {[
+        { path: "/", icon: <FaHome size={18} />, label: "Home" },
+        { path: "/orders", icon: <MdOutlineReorder size={20} />, label: "Orders" },
+        { path: "/tables", icon: <MdTableBar size={20} />, label: "Tables" },
+        { path: "#", icon: <CiCircleMore size={20} />, label: "More" },
+      ].map(({ path, icon, label }) => (
+        <button
+          key={label}
+          onClick={() => path !== "#" && navigate(path)}
+          className={`flex items-center justify-center gap-1.5 font-body text-sm font-medium px-5 py-2 rounded-full transition-all ${
+            isActive(path)
+              ? "text-white bg-primary shadow-md"
+              : "text-muted-foreground hover:text-secondary"
+          }`}
+        >
+          {icon} {label}
+        </button>
+      ))}
 
       <button
         disabled={isActive("/tables") || isActive("/menu")}
         onClick={openModal}
-        className="absolute bottom-6 bg-[#F6B100] text-[#f5f5f5] rounded-full p-4 items-center"
+        className="absolute -top-6 bg-primary text-white rounded-full p-3.5 shadow-lg hover:bg-primary-dark transition-colors disabled:opacity-50"
       >
-        <BiSolidDish size={40} />
+        <BiSolidDish size={28} />
       </button>
 
-      <Modal isOpen={isModalOpen} onClose={closeModal} title="Create Order">
-        <div>
-          <label className="block text-[#ababab] mb-2 text-sm font-medium">Customer Name</label>
-          <div className="flex items-center rounded-lg p-3 px-4 bg-[#1f1f1f]">
-            <input value={name} onChange={(e) => setName(e.target.value)} type="text" name="" placeholder="Enter customer name" id="" className="bg-transparent flex-1 text-white focus:outline-none"  />
+      <Modal isOpen={isModalOpen} onClose={closeModal} title="New Order">
+        <div className="space-y-4">
+          <div>
+            <label className="block text-muted-foreground mb-1.5 text-sm font-body">Customer Name</label>
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              type="text"
+              placeholder="Enter customer name"
+              className="w-full border border-border rounded-lg px-4 py-2.5 bg-white text-secondary font-body focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent"
+            />
           </div>
-        </div>
-        <div>
-          <label className="block text-[#ababab] mb-2 mt-3 text-sm font-medium">Customer Phone</label>
-          <div className="flex items-center rounded-lg p-3 px-4 bg-[#1f1f1f]">
-            <input value={phone} onChange={(e) => setPhone(e.target.value)} type="number" name="" placeholder="+91-9999999999" id="" className="bg-transparent flex-1 text-white focus:outline-none"  />
+          <div>
+            <label className="block text-muted-foreground mb-1.5 text-sm font-body">Phone</label>
+            <input
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              type="number"
+              placeholder="+1-999-999-9999"
+              className="w-full border border-border rounded-lg px-4 py-2.5 bg-white text-secondary font-body focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent"
+            />
           </div>
-        </div>
-        <div>
-          <label className="block mb-2 mt-3 text-sm font-medium text-[#ababab]">Guest</label>
-          <div className="flex items-center justify-between bg-[#1f1f1f] px-4 py-3 rounded-lg">
-            <button onClick={decrement} className="text-yellow-500 text-2xl">&minus;</button>
-            <span className="text-white">{guestCount} Person</span>
-            <button onClick={increment} className="text-yellow-500 text-2xl">&#43;</button>
+          <div>
+            <label className="block text-muted-foreground mb-1.5 text-sm font-body">Guests</label>
+            <div className="flex items-center justify-between border border-border rounded-lg px-4 py-2.5 bg-white">
+              <button onClick={decrement} className="text-primary text-2xl font-bold hover:text-primary-dark transition-colors">
+                &minus;
+              </button>
+              <span className="text-secondary font-body font-medium">{guestCount} Person</span>
+              <button onClick={increment} className="text-primary text-2xl font-bold hover:text-primary-dark transition-colors">
+                &#43;
+              </button>
+            </div>
           </div>
+          <button
+            onClick={handleCreateOrder}
+            className="w-full bg-primary text-white font-body font-semibold rounded-full py-3 mt-2 hover:bg-primary-dark transition-colors shadow-md"
+          >
+            Create Order
+          </button>
         </div>
-        <button onClick={handleCreateOrder} className="w-full bg-[#F6B100] text-[#f5f5f5] rounded-lg py-3 mt-8 hover:bg-yellow-700">
-          Create Order
-        </button>
       </Modal>
     </div>
   );

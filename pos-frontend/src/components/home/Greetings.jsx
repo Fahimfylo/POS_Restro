@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 
 const Greetings = () => {
-  const userData = useSelector(state => state.user);
+  const userData = useSelector((state) => state.user);
   const [dateTime, setDateTime] = useState(new Date());
 
   useEffect(() => {
@@ -10,32 +10,43 @@ const Greetings = () => {
     return () => clearInterval(timer);
   }, []);
 
+  const getGreeting = () => {
+    const h = dateTime.getHours();
+    if (h < 12) return "Good Morning";
+    if (h < 17) return "Good Afternoon";
+    return "Good Evening";
+  };
+
   const formatDate = (date) => {
-    const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
-    ];
-    return `${months[date.getMonth()]} ${String(date.getDate()).padStart(2, '0')}, ${date.getFullYear()}`;
+    return date.toLocaleDateString("en-US", {
+      month: "long",
+      day: "2-digit",
+      year: "numeric",
+    });
   };
 
   const formatTime = (date) =>
-    `${String(date.getHours()).padStart(2, "0")}:${String(
-      date.getMinutes()
-    ).padStart(2, "0")}:${String(date.getSeconds()).padStart(2, "0")}`;
+    date.toLocaleTimeString("en-US", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    });
 
   return (
-    <div className="flex justify-between items-center px-8 mt-5">
+    <div className="flex justify-between items-center">
       <div>
-        <h1 className="text-[#f5f5f5] text-2xl font-semibold tracking-wide">
-          Good Morning, {userData.name || "TEST USER"}
+        <h1 className="text-secondary text-2xl font-heading font-bold">
+          {getGreeting()}, {userData.name || "User"}
         </h1>
-        <p className="text-[#ababab] text-sm">
-          Give your best services for customers 😀
+        <p className="text-muted-foreground text-sm font-body mt-1">
+          Give your best service to customers
         </p>
       </div>
-      <div>
-        <h1 className="text-[#f5f5f5] text-3xl font-bold tracking-wide w-[130px]">{formatTime(dateTime)}</h1>
-        <p className="text-[#ababab] text-sm">{formatDate(dateTime)}</p>
+      <div className="text-right">
+        <h1 className="text-secondary text-3xl font-heading font-bold tracking-wide">
+          {formatTime(dateTime)}
+        </h1>
+        <p className="text-muted-foreground text-sm font-body">{formatDate(dateTime)}</p>
       </div>
     </div>
   );

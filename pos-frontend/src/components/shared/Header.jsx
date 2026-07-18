@@ -1,7 +1,4 @@
-import React from "react";
-import { FaSearch } from "react-icons/fa";
-import { FaUserCircle } from "react-icons/fa";
-import { FaBell } from "react-icons/fa";
+import { FaSearch, FaUserCircle, FaBell } from "react-icons/fa";
 import logo from "../../assets/images/logo.png";
 import { useDispatch, useSelector } from "react-redux";
 import { IoLogOut } from "react-icons/io5";
@@ -18,8 +15,7 @@ const Header = () => {
 
   const logoutMutation = useMutation({
     mutationFn: () => logout(),
-    onSuccess: (data) => {
-      console.log(data);
+    onSuccess: () => {
       dispatch(removeUser());
       navigate("/auth");
     },
@@ -33,49 +29,52 @@ const Header = () => {
   };
 
   return (
-    <header className="flex justify-between items-center py-4 px-8 bg-[#1a1a1a]">
+    <header className="flex justify-between items-center py-3 px-8 bg-white/90 backdrop-blur-md border-b border-border sticky top-0 z-50">
       {/* LOGO */}
       <div onClick={() => navigate("/")} className="flex items-center gap-2 cursor-pointer">
-        <img src={logo} className="h-8 w-8" alt="restro logo" />
-        <h1 className="text-lg font-semibold text-[#f5f5f5] tracking-wide">
-          Restro
+        <img src={logo} className="h-9 w-9" alt="restro logo" />
+        <h1 className="text-xl font-heading font-bold text-secondary tracking-wide">
+          <span className="text-primary">Sushi</span>moto
         </h1>
       </div>
 
       {/* SEARCH */}
-      <div className="flex items-center gap-4 bg-[#1f1f1f] rounded-[15px] px-5 py-2 w-[500px]">
-        <FaSearch className="text-[#f5f5f5]" />
+      <div className="flex items-center gap-3 bg-white border border-border rounded-full px-5 py-2 w-[400px] shadow-sm">
+        <FaSearch className="text-muted-foreground text-sm" />
         <input
           type="text"
           placeholder="Search"
-          className="bg-[#1f1f1f] outline-none text-[#f5f5f5]"
+          className="bg-transparent outline-none text-secondary font-body text-sm w-full"
         />
       </div>
 
-      {/* LOGGED USER DETAILS */}
-      <div className="flex items-center gap-4">
-        {userData.role === "Admin" && (
-          <div onClick={() => navigate("/dashboard")} className="bg-[#1f1f1f] rounded-[15px] p-3 cursor-pointer">
-            <MdDashboard className="text-[#f5f5f5] text-2xl" />
+      {/* USER DETAILS */}
+      <div className="flex items-center gap-3">
+        {["superadmin", "admin", "manager", "chef", "cashier", "waiter", "delivery"].includes(userData.role?.toLowerCase()) && (
+          <div
+            onClick={() => navigate("/dashboard")}
+            className="bg-white border border-border rounded-full p-2.5 cursor-pointer shadow-sm hover:bg-muted transition-colors"
+          >
+            <MdDashboard className="text-secondary text-xl" />
           </div>
         )}
-        <div className="bg-[#1f1f1f] rounded-[15px] p-3 cursor-pointer">
-          <FaBell className="text-[#f5f5f5] text-2xl" />
+        <div className="bg-white border border-border rounded-full p-2.5 cursor-pointer shadow-sm hover:bg-muted transition-colors">
+          <FaBell className="text-secondary text-xl" />
         </div>
-        <div className="flex items-center gap-3 cursor-pointer">
-          <FaUserCircle className="text-[#f5f5f5] text-4xl" />
-          <div className="flex flex-col items-start">
-            <h1 className="text-md text-[#f5f5f5] font-semibold tracking-wide">
-              {userData.name || "TEST USER"}
+        <div className="flex items-center gap-3 cursor-pointer bg-white border border-border rounded-full pl-2 pr-4 py-1.5 shadow-sm hover:bg-muted transition-colors">
+          <FaUserCircle className="text-primary text-3xl" />
+          <div className="flex flex-col items-start leading-tight">
+            <h1 className="text-sm font-body font-semibold text-secondary">
+              {userData.name || "User"}
             </h1>
-            <p className="text-xs text-[#ababab] font-medium">
+            <p className="text-xs text-muted-foreground font-body capitalize">
               {userData.role || "Role"}
             </p>
           </div>
           <IoLogOut
             onClick={handleLogout}
-            className="text-[#f5f5f5] ml-2"
-            size={40}
+            className="text-muted-foreground hover:text-primary transition-colors ml-1"
+            size={22}
           />
         </div>
       </div>

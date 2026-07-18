@@ -1,40 +1,35 @@
-import React from "react";
 import { FaCheckDouble, FaLongArrowAltRight } from "react-icons/fa";
 import { FaCircle } from "react-icons/fa";
 import { getAvatarName } from "../../utils/index";
 
-const OrderList = ({ key, order }) => {
+const OrderList = ({ order }) => {
   return (
-    <div className="flex items-center gap-5 mb-3">
-      <button className="bg-[#f6b100] p-3 text-xl font-bold rounded-lg">
+    <div className="flex items-center gap-4 mb-3 py-2 border-b border-border/50 last:border-b-0">
+      <button className="bg-primary/10 text-primary font-heading font-bold p-3 text-base rounded-lg min-w-[44px]">
         {getAvatarName(order.customerDetails.name)}
       </button>
-      <div className="flex items-center justify-between w-[100%]">
-        <div className="flex flex-col items-start gap-1">
-          <h1 className="text-[#f5f5f5] text-lg font-semibold tracking-wide">
+      <div className="flex items-center justify-between w-full">
+        <div className="flex flex-col items-start gap-0.5">
+          <h1 className="text-secondary text-base font-body font-semibold">
             {order.customerDetails.name}
           </h1>
-          <p className="text-[#ababab] text-sm">{order.items.length} Items</p>
+          <p className="text-muted-foreground text-xs font-body">{order.items.length} Items</p>
         </div>
 
-        <h1 className="text-[#f6b100] font-semibold border border-[#f6b100] rounded-lg p-1">
-          Table <FaLongArrowAltRight className="text-[#ababab] ml-2 inline" />{" "}
-          {order.table.tableNo}
-        </h1>
+        <span className="text-primary font-body text-sm font-medium border border-primary/30 rounded-lg px-2.5 py-1">
+          Table <FaLongArrowAltRight className="text-muted-foreground ml-1 inline" />{" "}
+          {order.table?.tableNo || "—"}
+        </span>
 
-        <div className="flex flex-col items-end gap-2">
+        <div className="flex flex-col items-end gap-1">
           {order.orderStatus === "Ready" ? (
-            <>
-              <p className="text-green-600 bg-[#2e4a40] px-2 py-1 rounded-lg">
-                <FaCheckDouble className="inline mr-2" /> {order.orderStatus}
-              </p>
-            </>
+            <span className="text-green-600 bg-green-100 px-2.5 py-1 rounded-full text-xs font-body font-medium">
+              <FaCheckDouble className="inline mr-1" /> {order.orderStatus}
+            </span>
           ) : (
-            <>
-              <p className="text-yellow-600 bg-[#4a452e] px-2 py-1 rounded-lg">
-                <FaCircle className="inline mr-2" /> {order.orderStatus}
-              </p>
-            </>
+            <span className="text-yellow-600 bg-yellow-100 px-2.5 py-1 rounded-full text-xs font-body font-medium">
+              <FaCircle className="inline mr-1" /> {order.orderStatus}
+            </span>
           )}
         </div>
       </div>

@@ -1,61 +1,52 @@
-import React, { useEffect, useState } from "react";
-import restaurant from "../assets/images/restaurant-img.jpg"
-import logo from "../assets/images/logo.png"
-import Register from "../components/auth/Register";
+import { useEffect } from "react";
+import restaurant from "../assets/images/restaurant-img.jpg";
+import logo from "../assets/images/logo.png";
 import Login from "../components/auth/Login";
 
 const Auth = () => {
-
   useEffect(() => {
-    document.title = "POS | Auth"
-  }, [])
-
-  const [isRegister, setIsRegister] = useState(false);
+    document.title = "Sushimoto | Auth";
+  }, []);
 
   return (
-    <div className="flex min-h-screen w-full">
-      {/* Left Section */}
-      <div className="w-1/2 relative flex items-center justify-center bg-cover">
-        {/* BG Image */}
-        <img className="w-full h-full object-cover" src={restaurant} alt="Restaurant Image" />
-
-        {/* Black Overlay */}
-        <div className="absolute inset-0 bg-black bg-opacity-80"></div>
-
-        {/* Quote at bottom */}
-        <blockquote className="absolute bottom-10 px-8 mb-10 text-2xl italic text-white">
-          "Serve customers the best food with prompt and friendly service in a
-          welcoming atmosphere, and they’ll keep coming back."
-          <br />
-          <span className="block mt-4 text-yellow-400">- Founder of Restro</span>
+    <div className="flex min-h-screen w-full bg-creamson">
+      {/* Left Section — Image Panel */}
+      <div className="w-1/2 relative flex items-center justify-center overflow-hidden">
+        <img className="w-full h-full object-cover" src={restaurant} alt="Restaurant" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent"></div>
+        <blockquote className="absolute bottom-12 px-10 text-left" data-aos="fade-right">
+          <p className="text-2xl md:text-3xl italic text-white/90 font-body leading-relaxed">
+            "Serve customers the best food with prompt and friendly service in a
+            welcoming atmosphere."
+          </p>
+          <span className="block mt-5 text-primary font-heading font-semibold text-lg">
+            — Founder of Sushimoto
+          </span>
         </blockquote>
       </div>
 
-      {/* Right Section */}
-      <div className="w-1/2 min-h-screen bg-[#1a1a1a] p-10">
-        <div className="flex flex-col items-center gap-2">
-          <img src={logo} alt="Restro Logo" className="h-14 w-14 border-2 rounded-full p-1" />
-          <h1 className="text-lg font-semibold text-[#f5f5f5] tracking-wide">Restro</h1>
+      {/* Right Section — Form Panel */}
+      <div className="w-1/2 min-h-screen bg-white flex flex-col justify-center px-16 py-10">
+        <div className="flex flex-col items-center gap-3 mb-8" data-aos="fade-down">
+          <div className="bg-primary/10 p-3 rounded-full">
+            <img src={logo} alt="Sushimoto Logo" className="h-14 w-14" />
+          </div>
+          <h1 className="text-2xl font-heading font-bold text-secondary">
+            <span className="text-primary">Sushi</span>moto
+          </h1>
         </div>
 
-        <h2 className="text-4xl text-center mt-10 font-semibold text-yellow-400 mb-10">
-          {isRegister ? "Employee Registration" : "Employee Login"}
+        <h2
+          className="text-3xl text-center font-heading font-semibold text-secondary mb-8"
+          data-aos="fade-up"
+        >
+          Welcome Back
         </h2>
+        <p className="text-center text-muted-foreground font-body text-sm -mt-6 mb-8">
+          Sign in to your account
+        </p>
 
-        {/* Components */}  
-        {isRegister ? <Register setIsRegister={setIsRegister} /> : <Login />}
-
-
-        <div className="flex justify-center mt-6">
-          <p className="text-sm text-[#ababab]">
-            {isRegister ? "Already have an account?" : "Don't have an account?"}
-            <a onClick={() => setIsRegister(!isRegister)} className="text-yellow-400 font-semibold hover:underline" href="#">
-              {isRegister ? "Sign in" : "Sign up"}
-            </a>
-          </p>
-        </div>
-
-
+        <Login />
       </div>
     </div>
   );

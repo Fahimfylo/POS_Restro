@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { MdTableBar, MdCategory } from "react-icons/md";
 import { BiSolidDish } from "react-icons/bi";
 import Metrics from "../components/dashboard/Metrics";
@@ -14,10 +14,9 @@ const buttons = [
 const tabs = ["Metrics", "Orders", "Payments"];
 
 const Dashboard = () => {
-
   useEffect(() => {
-    document.title = "POS | Admin Dashboard"
-  }, [])
+    document.title = "Sushimoto | Admin Dashboard";
+  }, []);
 
   const [isTableModalOpen, setIsTableModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("Metrics");
@@ -27,47 +26,46 @@ const Dashboard = () => {
   };
 
   return (
-    <div className="bg-[#1f1f1f] h-[calc(100vh-5rem)]">
-      <div className="container mx-auto flex items-center justify-between py-14 px-6 md:px-4">
-        <div className="flex items-center gap-3">
-          {buttons.map(({ label, icon, action }) => {
-            return (
+    <div className="min-h-[calc(100vh-5rem)]">
+      <div className="max-w-7xl mx-auto px-6 py-6" data-aos="fade-down">
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-3">
+            {buttons.map(({ label, icon, action }) => (
               <button
+                key={label}
                 onClick={() => handleOpenModal(action)}
-                className="bg-[#1a1a1a] hover:bg-[#262626] px-8 py-3 rounded-lg text-[#f5f5f5] font-semibold text-md flex items-center gap-2"
+                className="bg-white border border-border hover:border-primary/50 px-6 py-2.5 rounded-full text-secondary font-body font-medium text-sm flex items-center gap-2 transition-all shadow-sm hover:shadow"
               >
                 {label} {icon}
               </button>
-            );
-          })}
-        </div>
+            ))}
+          </div>
 
-        <div className="flex items-center gap-3">
-          {tabs.map((tab) => {
-            return (
+          <div className="flex items-center gap-2">
+            {tabs.map((tab) => (
               <button
-                className={`
-                px-8 py-3 rounded-lg text-[#f5f5f5] font-semibold text-md flex items-center gap-2 ${
+                key={tab}
+                className={`px-6 py-2.5 rounded-full text-sm font-body font-medium transition-all ${
                   activeTab === tab
-                    ? "bg-[#262626]"
-                    : "bg-[#1a1a1a] hover:bg-[#262626]"
+                    ? "bg-primary text-white shadow-sm"
+                    : "bg-white border border-border text-muted-foreground hover:text-secondary"
                 }`}
                 onClick={() => setActiveTab(tab)}
               >
                 {tab}
               </button>
-            );
-          })}
+            ))}
+          </div>
         </div>
-      </div>
 
-      {activeTab === "Metrics" && <Metrics />}
-      {activeTab === "Orders" && <RecentOrders />}
-      {activeTab === "Payments" && 
-        <div className="text-white p-6 container mx-auto">
-          Payment Component Coming Soon
-        </div>
-      }
+        {activeTab === "Metrics" && <Metrics />}
+        {activeTab === "Orders" && <RecentOrders />}
+        {activeTab === "Payments" && (
+          <div className="text-muted-foreground font-body text-center py-20 bg-white border border-border rounded-xl">
+            Payment Component Coming Soon
+          </div>
+        )}
+      </div>
 
       {isTableModalOpen && <Modal setIsTableModalOpen={setIsTableModalOpen} />}
     </div>

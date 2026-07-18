@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { RiDeleteBin2Fill } from "react-icons/ri";
 import { FaNotesMedical } from "react-icons/fa6";
 import { useDispatch, useSelector } from "react-redux";
@@ -10,52 +10,56 @@ const CartInfo = () => {
   const dispatch = useDispatch();
 
   useEffect(() => {
-    if(scrolLRef.current){
+    if (scrolLRef.current) {
       scrolLRef.current.scrollTo({
         top: scrolLRef.current.scrollHeight,
-        behavior: "smooth"
-      })
+        behavior: "smooth",
+      });
     }
-  },[cartData]);
+  }, [cartData]);
 
   const handleRemove = (itemId) => {
     dispatch(removeItem(itemId));
-  }
+  };
 
   return (
-    <div className="px-4 py-2">
-      <h1 className="text-lg text-[#e4e4e4] font-semibold tracking-wide">
-        Order Details
-      </h1>
-      <div className="mt-4 overflow-y-scroll scrollbar-hide h-[380px]" ref={scrolLRef} >
+    <div className="px-4 py-3">
+      <h1 className="text-secondary font-heading font-semibold text-base">Order Details</h1>
+      <div
+        className="mt-3 overflow-y-scroll max-h-[280px] custom-scrollbar space-y-2"
+        ref={scrolLRef}
+      >
         {cartData.length === 0 ? (
-          <p className="text-[#ababab] text-sm flex justify-center items-center h-[380px]">Your cart is empty. Start adding items!</p>
-        ) : cartData.map((item) => {
-          return (
-            <div className="bg-[#1f1f1f] rounded-lg px-4 py-4 mb-2">
+          <p className="text-muted-foreground font-body text-sm flex justify-center items-center h-[200px]">
+            Your cart is empty
+          </p>
+        ) : (
+          cartData.map((item) => (
+            <div
+              key={item.id}
+              className="bg-muted/50 border border-border rounded-lg px-4 py-3"
+            >
               <div className="flex items-center justify-between">
-                <h1 className="text-[#ababab] font-semibold tracling-wide text-md">
-                  {item.name}
-                </h1>
-                <p className="text-[#ababab] font-semibold">x{item.quantity}</p>
+                <h1 className="text-secondary font-body font-medium text-sm">{item.name}</h1>
+                <p className="text-muted-foreground font-body text-xs">x{item.quantity}</p>
               </div>
-              <div className="flex items-center justify-between mt-3">
+              <div className="flex items-center justify-between mt-2">
                 <div className="flex items-center gap-3">
                   <RiDeleteBin2Fill
                     onClick={() => handleRemove(item.id)}
-                    className="text-[#ababab] cursor-pointer"
-                    size={20}
+                    className="text-muted-foreground hover:text-red-500 cursor-pointer transition-colors"
+                    size={18}
                   />
                   <FaNotesMedical
-                    className="text-[#ababab] cursor-pointer"
-                    size={20}
+                    className="text-muted-foreground hover:text-primary cursor-pointer transition-colors"
+                    size={18}
                   />
                 </div>
-                <p className="text-[#f5f5f5] text-md font-bold">₹{item.price}</p>
+                <p className="text-secondary font-heading font-bold text-sm">₹{item.price}</p>
               </div>
             </div>
-          );
-        })}
+          ))
+        )}
       </div>
     </div>
   );

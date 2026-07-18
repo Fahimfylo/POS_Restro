@@ -1,9 +1,9 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { register } from "../../https";
 import { useMutation } from "@tanstack/react-query";
 import { enqueueSnackbar } from "notistack";
 
-const Register = ({setIsRegister}) => {
+const Register = ({ setIsRegister }) => {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -30,123 +30,75 @@ const Register = ({setIsRegister}) => {
     onSuccess: (res) => {
       const { data } = res;
       enqueueSnackbar(data.message, { variant: "success" });
-      setFormData({
-        name: "",
-        email: "",
-        phone: "",
-        password: "",
-        role: "",
-      });
-      
+      setFormData({ name: "", email: "", phone: "", password: "", role: "" });
       setTimeout(() => {
         setIsRegister(false);
       }, 1500);
     },
     onError: (error) => {
       const { response } = error;
-      const message = response.data.message;
-      enqueueSnackbar(message, { variant: "error" });
+      enqueueSnackbar(response?.data?.message || "Registration failed", {
+        variant: "error",
+      });
     },
   });
 
   return (
-    <div>
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label className="block text-[#ababab] mb-2 text-sm font-medium">
-            Employee Name
-          </label>
-          <div className="flex item-center rounded-lg p-5 px-4 bg-[#1f1f1f]">
+    <form onSubmit={handleSubmit} data-aos="fade-up">
+      <div className="space-y-3">
+        {[
+          { label: "Full Name", name: "name", type: "text", placeholder: "Enter your name" },
+          { label: "Email", name: "email", type: "email", placeholder: "Enter your email" },
+          { label: "Phone", name: "phone", type: "number", placeholder: "Enter your phone" },
+          { label: "Password", name: "password", type: "password", placeholder: "Enter password" },
+        ].map(({ label, name, type, placeholder }) => (
+          <div key={name}>
+            <label className="block text-muted-foreground mb-1 text-sm font-body font-medium">
+              {label}
+            </label>
             <input
-              type="text"
-              name="name"
-              value={formData.name}
+              type={type}
+              name={name}
+              value={formData[name]}
               onChange={handleChange}
-              placeholder="Enter employee name"
-              className="bg-transparent flex-1 text-white focus:outline-none"
+              placeholder={placeholder}
+              className="w-full border border-border rounded-lg px-4 py-2.5 bg-white text-secondary font-body focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-all"
               required
             />
           </div>
-        </div>
-        <div>
-          <label className="block text-[#ababab] mb-2 mt-3 text-sm font-medium">
-            Employee Email
-          </label>
-          <div className="flex item-center rounded-lg p-5 px-4 bg-[#1f1f1f]">
-            <input
-              type="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              placeholder="Enter employee email"
-              className="bg-transparent flex-1 text-white focus:outline-none"
-              required
-            />
-          </div>
-        </div>
-        <div>
-          <label className="block text-[#ababab] mb-2 mt-3 text-sm font-medium">
-            Employee Phone
-          </label>
-          <div className="flex item-center rounded-lg p-5 px-4 bg-[#1f1f1f]">
-            <input
-              type="number"
-              name="phone"
-              value={formData.phone}
-              onChange={handleChange}
-              placeholder="Enter employee phone"
-              className="bg-transparent flex-1 text-white focus:outline-none"
-              required
-            />
-          </div>
-        </div>
-        <div>
-          <label className="block text-[#ababab] mb-2 mt-3 text-sm font-medium">
-            Password
-          </label>
-          <div className="flex item-center rounded-lg p-5 px-4 bg-[#1f1f1f]">
-            <input
-              type="password"
-              name="password"
-              value={formData.password}
-              onChange={handleChange}
-              placeholder="Enter password"
-              className="bg-transparent flex-1 text-white focus:outline-none"
-              required
-            />
-          </div>
-        </div>
-        <div>
-          <label className="block text-[#ababab] mb-2 mt-3 text-sm font-medium">
-            Choose your role
-          </label>
+        ))}
 
-          <div className="flex item-center gap-3 mt-4">
-            {["Waiter", "Cashier", "Admin"].map((role) => {
-              return (
-                <button
-                  key={role}
-                  type="button"
-                  onClick={() => handleRoleSelection(role)}
-                  className={`bg-[#1f1f1f] px-4 py-3 w-full rounded-lg text-[#ababab] ${
-                    formData.role === role ? "bg-indigo-700" : ""
-                  }`}
-                >
-                  {role}
-                </button>
-              );
-            })}
+        <div>
+          <label className="block text-muted-foreground mb-2 text-sm font-body font-medium">
+            Role
+          </label>
+          <div className="flex gap-3">
+            {["Waiter", "Cashier", "Admin"].map((role) => (
+              <button
+                key={role}
+                type="button"
+                onClick={() => handleRoleSelection(role)}
+                className={`flex-1 px-4 py-2.5 rounded-lg text-sm font-body font-medium border transition-all ${
+                  formData.role === role
+                    ? "bg-primary text-white border-primary shadow-sm"
+                    : "bg-white text-muted-foreground border-border hover:border-primary hover:text-primary"
+                }`}
+              >
+                {role}
+              </button>
+            ))}
           </div>
         </div>
+      </div>
 
-        <button
-          type="submit"
-          className="w-full rounded-lg mt-6 py-3 text-lg bg-yellow-400 text-gray-900 font-bold"
-        >
-          Sign up
-        </button>
-      </form>
-    </div>
+      <button
+        type="submit"
+        disabled={registerMutation.isPending}
+        className="w-full rounded-full mt-8 py-3.5 text-base font-body font-semibold bg-primary text-white hover:bg-primary-dark transition-colors shadow-md disabled:opacity-60"
+      >
+        {registerMutation.isPending ? "Creating account..." : "Sign up"}
+      </button>
+    </form>
   );
 };
 
