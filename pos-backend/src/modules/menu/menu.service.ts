@@ -45,6 +45,10 @@ export const menuService = {
     return foodItemRepository.findAll(activeOnly, categoryId);
   },
 
+  async getFoodItemsPaginated(activeOnly: boolean, categoryId: string | undefined, page: number, limit: number) {
+    return foodItemRepository.findAllPaginated(activeOnly, categoryId, page, limit);
+  },
+
   async getFoodItem(id: string) {
     const item = await foodItemRepository.findById(id);
     if (!item) {

@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { asyncHandler } from '../../common/middleware/asyncHandler';
 import { menuService } from './menu.service';
-import { sendSuccess, sendCreated } from '../../common/responses/apiResponse';
+import { sendSuccess, sendCreated, sendPaginated } from '../../common/responses/apiResponse';
 
 export const menuController = {
   // --- Categories ---
@@ -36,8 +36,10 @@ export const menuController = {
   // --- Food Items ---
   getFoodItems: asyncHandler(async (req: Request, res: Response) => {
     const categoryId = req.query.categoryId as string | undefined;
-    const items = await menuService.getFoodItems(true, categoryId);
-    sendSuccess(res, items);
+    const page = Math.max(1, parseInt(req.query.page as string) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string) || 13));
+    const { items, total } = await menuService.getFoodItemsPaginated(true, categoryId, page, limit);
+    sendPaginated(res, items, total, page, limit);
   }),
 
   getFoodItem: asyncHandler(async (req: Request, res: Response) => {

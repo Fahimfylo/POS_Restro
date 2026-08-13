@@ -16,9 +16,9 @@ export const env = Object.freeze({
   RAZORPAY_WEBHOOK_SECRET: process.env.RAZORPAY_WEBHOOK_SECRET || '',
 
   RATE_LIMIT_WINDOW_MS: parseInt(process.env.RATE_LIMIT_WINDOW_MS || '900000', 10),
-  RATE_LIMIT_MAX: parseInt(process.env.RATE_LIMIT_MAX || '100', 10),
-  AUTH_RATE_LIMIT_MAX: parseInt(process.env.AUTH_RATE_LIMIT_MAX || '10', 10),
-  SENSITIVE_RATE_LIMIT_MAX: parseInt(process.env.SENSITIVE_RATE_LIMIT_MAX || '5', 10),
+  RATE_LIMIT_MAX: parseInt(process.env.RATE_LIMIT_MAX || '500', 10),
+  AUTH_RATE_LIMIT_MAX: parseInt(process.env.AUTH_RATE_LIMIT_MAX || '50', 10),
+  SENSITIVE_RATE_LIMIT_MAX: parseInt(process.env.SENSITIVE_RATE_LIMIT_MAX || '20', 10),
 
   ACCOUNT_LOCK_THRESHOLD: parseInt(process.env.ACCOUNT_LOCK_THRESHOLD || '5', 10),
   ACCOUNT_LOCK_DURATION_MS: parseInt(process.env.ACCOUNT_LOCK_DURATION_MS || '900000', 10),

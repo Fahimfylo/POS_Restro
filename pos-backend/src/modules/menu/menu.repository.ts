@@ -36,6 +36,18 @@ export const foodItemRepository = {
     return FoodItem.find(filter).populate('menuCategory', 'name slug icon bgColor').sort({ name: 1 });
   },
 
+  async findAllPaginated(activeOnly: boolean, categoryId: string | undefined, page: number, limit: number) {
+    const filter: Record<string, unknown> = {};
+    if (activeOnly) filter.isActive = true;
+    if (categoryId) filter.menuCategory = categoryId;
+    const skip = (page - 1) * limit;
+    const [items, total] = await Promise.all([
+      FoodItem.find(filter).populate('menuCategory', 'name slug icon bgColor').sort({ name: 1 }).skip(skip).limit(limit),
+      FoodItem.countDocuments(filter),
+    ]);
+    return { items, total };
+  },
+
   async findById(id: string) {
     return FoodItem.findById(id).populate('menuCategory', 'name slug icon bgColor');
   },

@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { MdAdd, MdEdit, MdDelete, MdSearch } from "react-icons/md";
+import { MdAdd, MdEdit, MdDelete, MdSearch, MdChevronLeft, MdChevronRight } from "react-icons/md";
 import { axiosWrapper } from "../../https/axiosWrapper";
+
+const PAGE_SIZE = 13;
 
 export default function AdminFoodItems() {
   const queryClient = useQueryClient();
@@ -9,6 +11,7 @@ export default function AdminFoodItems() {
   const [editing, setEditing] = useState(null);
   const [filterCat, setFilterCat] = useState("");
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
   const [form, setForm] = useState({
     name: "", price: "", menuCategory: "", category: "", image: "",
     description: "", cookingTime: "", spiceLevel: 1, isAvailable: true,
@@ -19,13 +22,20 @@ export default function AdminFoodItems() {
     queryFn: () => axiosWrapper.get("/api/menu/categories").then((r) => r.data?.data || []),
   });
 
-  const { data: items, isLoading } = useQuery({
-    queryKey: ["admin-fooditems", filterCat],
+  const { data: pageData, isLoading } = useQuery({
+    queryKey: ["admin-fooditems", filterCat, page],
     queryFn: () => {
-      const params = filterCat ? `?categoryId=${filterCat}` : "";
-      return axiosWrapper.get(`/api/menu/items${params}`).then((r) => r.data?.data || []);
+      const params = new URLSearchParams();
+      params.set("page", String(page));
+      params.set("limit", String(PAGE_SIZE));
+      if (filterCat) params.set("categoryId", filterCat);
+      return axiosWrapper.get(`/api/menu/items?${params}`).then((r) => r.data);
     },
   });
+
+  const items = pageData?.data || [];
+  const total = pageData?.meta?.total || 0;
+  const totalPages = pageData?.meta?.totalPages || 0;
 
   const createMutation = useMutation({
     mutationFn: (body) => axiosWrapper.post("/api/menu/items", body),
@@ -54,7 +64,12 @@ export default function AdminFoodItems() {
     else createMutation.mutate(body);
   };
 
-  const filtered = search ? items?.filter((i) => i.name?.toLowerCase().includes(search.toLowerCase())) : items;
+  const handleCatChange = (value) => {
+    setFilterCat(value);
+    setPage(1);
+  };
+
+  const filtered = search ? items.filter((i) => i.name?.toLowerCase().includes(search.toLowerCase())) : items;
 
   return (
     <div>
@@ -74,7 +89,7 @@ export default function AdminFoodItems() {
           <MdSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search items..." className="w-full border border-border rounded-lg pl-10 pr-4 py-2.5 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-creamson" />
         </div>
-        <select value={filterCat} onChange={(e) => setFilterCat(e.target.value)} className="border border-border rounded-lg px-4 py-2.5 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-creamson">
+        <select value={filterCat} onChange={(e) => handleCatChange(e.target.value)} className="border border-border rounded-lg px-4 py-2.5 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-creamson">
           <option value="">All Categories</option>
           {categories?.map((cat) => <option key={cat._id} value={cat._id}>{cat.name}</option>)}
         </select>
@@ -83,45 +98,85 @@ export default function AdminFoodItems() {
       {isLoading ? (
         <div className="text-center py-20 text-muted-foreground font-body">Loading...</div>
       ) : (
-        <div className="bg-white rounded-2xl border border-border shadow-sm overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-muted text-left">
-                <th className="px-5 py-3.5 font-body font-medium text-muted-foreground text-xs uppercase tracking-wider">Name</th>
-                <th className="px-5 py-3.5 font-body font-medium text-muted-foreground text-xs uppercase tracking-wider">Category</th>
-                <th className="px-5 py-3.5 font-body font-medium text-muted-foreground text-xs uppercase tracking-wider">Price</th>
-                <th className="px-5 py-3.5 font-body font-medium text-muted-foreground text-xs uppercase tracking-wider">Sub-Category</th>
-                <th className="px-5 py-3.5 font-body font-medium text-muted-foreground text-xs uppercase tracking-wider">Available</th>
-                <th className="px-5 py-3.5 font-body font-medium text-muted-foreground text-xs uppercase tracking-wider">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {!filtered?.length ? (
-                <tr><td colSpan={6} className="text-center py-16 text-muted-foreground font-body">No items found</td></tr>
-              ) : (
-                filtered.map((item) => (
-                  <tr key={item._id} className="border-t border-border hover:bg-muted/50 transition-colors">
-                    <td className="px-5 py-4 font-medium text-secondary">{item.name}</td>
-                    <td className="px-5 py-4 text-muted-foreground">{item.menuCategory?.name || "-"}</td>
-                    <td className="px-5 py-4 font-medium">${item.price?.toFixed(2)}</td>
-                    <td className="px-5 py-4 text-muted-foreground">{item.category || "-"}</td>
-                    <td className="px-5 py-4">
-                      <span className={`px-3 py-1 rounded-full text-xs font-medium ${item.isAvailable ? "bg-green-50 text-green-600" : "bg-red-50 text-red-600"}`}>
-                        {item.isAvailable ? "Available" : "Unavailable"}
-                      </span>
-                    </td>
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-3">
-                        <button onClick={() => openEdit(item)} className="text-muted-foreground hover:text-primary transition-colors"><MdEdit className="text-lg" /></button>
-                        <button onClick={() => { if (confirm("Delete this item?")) deleteMutation.mutate(item._id); }} className="text-muted-foreground hover:text-red-500 transition-colors"><MdDelete className="text-lg" /></button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+        <>
+          <div className="bg-white rounded-2xl border border-border shadow-sm overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="bg-muted text-left">
+                  <th className="px-5 py-3.5 font-body font-medium text-muted-foreground text-xs uppercase tracking-wider">Name</th>
+                  <th className="px-5 py-3.5 font-body font-medium text-muted-foreground text-xs uppercase tracking-wider">Category</th>
+                  <th className="px-5 py-3.5 font-body font-medium text-muted-foreground text-xs uppercase tracking-wider">Price</th>
+                  <th className="px-5 py-3.5 font-body font-medium text-muted-foreground text-xs uppercase tracking-wider">Sub-Category</th>
+                  <th className="px-5 py-3.5 font-body font-medium text-muted-foreground text-xs uppercase tracking-wider">Available</th>
+                  <th className="px-5 py-3.5 font-body font-medium text-muted-foreground text-xs uppercase tracking-wider">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {!filtered?.length ? (
+                  <tr><td colSpan={6} className="text-center py-16 text-muted-foreground font-body">No items found</td></tr>
+                ) : (
+                  filtered.map((item) => (
+                    <tr key={item._id} className="border-t border-border hover:bg-muted/50 transition-colors">
+                      <td className="px-5 py-4 font-medium text-secondary">{item.name}</td>
+                      <td className="px-5 py-4 text-muted-foreground">{item.menuCategory?.name || "-"}</td>
+                      <td className="px-5 py-4 font-medium">${item.price?.toFixed(2)}</td>
+                      <td className="px-5 py-4 text-muted-foreground">{item.category || "-"}</td>
+                      <td className="px-5 py-4">
+                        <span className={`px-3 py-1 rounded-full text-xs font-medium ${item.isAvailable ? "bg-green-50 text-green-600" : "bg-red-50 text-red-600"}`}>
+                          {item.isAvailable ? "Available" : "Unavailable"}
+                        </span>
+                      </td>
+                      <td className="px-5 py-4">
+                        <div className="flex items-center gap-3">
+                          <button onClick={() => openEdit(item)} className="text-muted-foreground hover:text-primary transition-colors"><MdEdit className="text-lg" /></button>
+                          <button onClick={() => { if (confirm("Delete this item?")) deleteMutation.mutate(item._id); }} className="text-muted-foreground hover:text-red-500 transition-colors"><MdDelete className="text-lg" /></button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between mt-5">
+              <span className="text-sm text-muted-foreground font-body">
+                Showing {Math.min((page - 1) * PAGE_SIZE + 1, total)}–{Math.min(page * PAGE_SIZE, total)} of {total}
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  disabled={page <= 1}
+                  className="p-2 rounded-lg border border-border hover:bg-muted transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                >
+                  <MdChevronLeft className="text-lg" />
+                </button>
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                  <button
+                    key={p}
+                    onClick={() => setPage(p)}
+                    className={`px-3.5 py-1.5 rounded-lg text-sm font-body transition-colors ${
+                      p === page
+                        ? "bg-primary text-white"
+                        : "border border-border hover:bg-muted"
+                    }`}
+                  >
+                    {p}
+                  </button>
+                ))}
+                <button
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={page >= totalPages}
+                  className="p-2 rounded-lg border border-border hover:bg-muted transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                >
+                  <MdChevronRight className="text-lg" />
+                </button>
+              </div>
+            </div>
+          )}
+        </>
       )}
 
       {showModal && (

@@ -5,33 +5,34 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  :root {
-    color-scheme: light;
-    --primary: #FF6B6B;
-    --secondary: #FFD166;
-    --background: #F7F7F7;
-    --surface: #FFFFFF;
-    --text-primary: #2D3748;
-    --text-secondary: #718096;
-    --border: #E2E8F0;
-  }
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
 
-  .dark {
-    color-scheme: dark;
-    --primary: #FF6B6B;
-    --secondary: #FFD166;
-    --background: #1A202C;
-    --surface: #2D3748;
-    --text-primary: #F7FAFC;
-    --text-secondary: #A0AEC0;
-    --border: #4A5568;
-  }
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background-color: #fff0de;
+  color: #121212;
+}
 
-  body {
-    @apply bg-background text-textPrimary;
-    font-family: 'Inter', sans-serif;
-  }
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f5f0e8;
+}
+::-webkit-scrollbar-thumb {
+  background: #b1454a;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #8e363a;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #b1454a #f5f0e8;
 }
 
 .fullscreen-loader {
@@ -40,17 +41,26 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: var(--background);
+  background-color: #fff0de;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  gap: 24px;
   z-index: 9999;
 }
 
+.loader-sushi {
+  font-family: 'Playfair Display', serif;
+  font-size: 32px;
+  font-weight: 700;
+  color: #b1454a;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
 .spinner {
-  border: 4px solid var(--border);
-  border-top: 4px solid var(--primary);
+  border: 3px solid rgba(177, 69, 74, 0.15);
+  border-top: 3px solid #b1454a;
   border-radius: 50%;
   width: 40px;
   height: 40px;
@@ -60,4 +70,24 @@
 @keyframes spin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #b1454a;
+  border-radius: 2px;
+}
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #b1454a transparent;
 }

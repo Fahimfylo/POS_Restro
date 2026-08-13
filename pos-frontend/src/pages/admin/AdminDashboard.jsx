@@ -44,12 +44,18 @@ export default function AdminDashboard() {
     queryFn: () => axiosWrapper.get("/api/admin/users?limit=1").then((r) => r.data),
   });
 
+  const { data: itemsData } = useQuery({
+    queryKey: ["admin-items-count"],
+    queryFn: () => axiosWrapper.get("/api/menu/items?limit=1").then((r) => r.data),
+  });
+
   useEffect(() => {
     if (ordersData?.data) setStats((s) => ({ ...s, orders: Array.isArray(ordersData.data) ? ordersData.data.length : 0 }));
     if (tablesData?.data) setStats((s) => ({ ...s, tables: Array.isArray(tablesData.data) ? tablesData.data.length : 0 }));
-    if (categoriesData?.data) setStats((s) => ({ ...s, categories: Array.isArray(categoriesData.data) ? categoriesData.data.length : 0, items: 0 }));
+    if (categoriesData?.data) setStats((s) => ({ ...s, categories: Array.isArray(categoriesData.data) ? categoriesData.data.length : 0 }));
+    if (itemsData?.meta?.total !== undefined) setStats((s) => ({ ...s, items: itemsData.meta.total }));
     if (usersData?.data) setStats((s) => ({ ...s, users: usersData.data?.total || 0 }));
-  }, [ordersData, tablesData, categoriesData, usersData]);
+  }, [ordersData, tablesData, categoriesData, usersData, itemsData]);
 
   return (
     <div>
